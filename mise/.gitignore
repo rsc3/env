@@ -1,0 +1,5 @@
+# Per-machine global mise installs (`mise use --global`), local overrides, and generated lockfiles
+config.toml
+config.local.toml
+mise.lock
+locks/

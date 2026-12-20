@@ -1,0 +1,15 @@
+# First path components (or file names) that must never appear in this repo:
+# tools we do not use, even though the repo we model this on carries them.
+zsh
+.zshrc
+.zshenv
+mpv
+neovide
+opentofu
+tofurc
+gemrc
+irbrc
+starship.toml
+kitty
+alacritty
+tmux

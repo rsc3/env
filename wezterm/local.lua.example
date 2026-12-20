@@ -1,0 +1,8 @@
+-- Copy to ~/.config/wezterm/local.lua (untracked) and adjust. It must return a
+-- function that receives the WezTerm `config` table.
+return function(config)
+  config.set_environment_variables = {
+    -- Example: keep scratch files off a RAM-backed /tmp.
+    -- TMPDIR = '/path/to/disk/tmp',
+  }
+end

@@ -1,0 +1,12 @@
+[tools]
+node = "lts"
+bun = "latest"
+yarn = "latest"
+java = "temurin-21"
+ast-grep = "latest"
+fzf = "latest"
+jq = "latest"
+pandoc = "latest"
+rclone = "latest"
+tree-sitter = "latest"
+"github:yutat23/lsoff" = "latest"

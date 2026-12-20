@@ -1,0 +1,4 @@
+#!/bin/bash
+# womtool 92 — jar from the broadinstitute/cromwell release (sha256 verified); runs on mise's Java through the shim so it
+# also works from non-activated shells. Bump the jar by hand; keep it in step with the version your pipelines pin.
+exec "$HOME/.local/share/mise/shims/java" -jar "$HOME/.local/share/cromwell/womtool-92.jar" "$@"

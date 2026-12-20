@@ -1,0 +1,27 @@
+# ast-grep project config for everything under ~. ast-grep finds it by walking
+# up from the working directory; from outside ~, pass -c ~/sgconfig.yml. It
+# registers tree-sitter grammars that ast-grep doesn't bundle. Clone each grammar
+# under ~/git/ (tree-sitter-toml, tree-sitter-turtle) and build it as described below.
+#
+# ast-grep 0.51+ loads a native grammar library only from a config that a
+# person has trusted once, in a terminal (it asks for confirmation):
+#   ast-grep run --custom-languages trust -c ~/sgconfig.yml -l toml -p 'edition = "2021"' ~/git/tree-sitter-toml/Cargo.toml
+# It trusts this file's path, not its contents, so review any library you add.
+#
+# Each library is built in its clone (`*.so` is gitignored there) from the
+# generated parser; rebuild after a `git pull`:
+#   cc -O2 -std=c11 -fPIC -shared -I src src/parser.c [src/scanner.c] -o libtree-sitter-<lang>.so
+#
+# Patterns still use `$X`. `$` can't appear in these languages, so ast-grep
+# swaps it for expandoChar before parsing. As a result, a TOML key like `_ABC`
+# or a Turtle name like `:ABC` reads as a metavariable in a pattern.
+ruleDirs: []
+customLanguages:
+  toml:
+    libraryPath: git/tree-sitter-toml/libtree-sitter-toml.so
+    extensions: [toml]
+    expandoChar: _     # keys only: no single character makes a value
+  turtle:
+    libraryPath: git/tree-sitter-turtle/libtree-sitter-turtle.so
+    extensions: [ttl]
+    expandoChar: ':'   # `$S` parses as the prefixed name `:S`, `$$$` as `:::`

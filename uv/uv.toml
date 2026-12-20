@@ -1,0 +1,12 @@
+# Use the operating system's CA trust store (/etc/pki/ca-trust on Fedora).
+# uv 0.14.0 switched macOS and Windows to system roots by default, but Linux
+# still defaults to bundled Mozilla roots.
+tls-ca-store = "system"
+
+# 24-hour supply-chain / regression cooldown for imperative `uv pip` installs
+# (covers `uv pip install -p ~/.venvs/sci ...`).
+# Scoped to [pip] so it does not rewrite or reject existing `uv.lock` files in
+# git repositories. Override when an urgent fresh release is needed:
+#   uv pip install --exclude-newer false ...
+[pip]
+exclude-newer = "24 hours"

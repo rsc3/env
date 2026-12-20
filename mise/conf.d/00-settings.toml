@@ -1,0 +1,6 @@
+[settings]
+lockfile = true
+lockfile_auto_prune = true
+minimum_release_age = "24h"
+# Lock only this platform; add others (e.g. "macos-arm64") when setting up another machine.
+lockfile_platforms = ["linux-x64"]

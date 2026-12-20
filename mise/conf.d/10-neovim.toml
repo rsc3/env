@@ -1,0 +1,8 @@
+[tools]
+neovim = "latest"
+lua-language-server = "latest"
+tombi = "latest"
+"npm:pyright" = "latest"
+"npm:bash-language-server" = "latest"
+"npm:vscode-langservers-extracted" = "latest"
+"npm:yaml-language-server" = "latest"

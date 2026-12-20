@@ -1,0 +1,58 @@
+# Registry of every tool this repo carries configuration for.
+#
+# Rule: a config file may only live here if the tool it configures is one we
+# actually use. Every tracked file must be covered by exactly one entry's
+# `config` paths, and every entry names where the tool comes from:
+#   mise:<name>        a key in mise/conf.d/*.toml
+#   rpm:<package>      installed from the distro (checked by `make verify-host`)
+#   standalone:<bin>   a binary installed outside the package manager
+#   manual:<note>      installed by hand (say how)
+# `make lint` fails on an uncovered file, an unknown mise tool, or a path in
+# denylist.txt. Add the tool's entry in the same commit as its config.
+
+[bash]
+source = "rpm:bash"
+config = ["home/.bashrc", "home/.bash_profile", "home/.bash_logout"]
+
+[git]
+source = "rpm:git"
+config = ["git"]
+
+[neovim]
+source = "mise:neovim"
+config = ["nvim"]
+
+[wezterm]
+source = "rpm:wezterm"
+config = [
+  "wezterm",
+  "systemd/user/app-org.wezfurlong.wezterm@.service.d",
+  "systemd/user/app-org.wezfurlong.wezterm-.scope.d",
+]
+
+[vscode]
+source = "rpm:code"
+config = [
+  "systemd/user/app-com.microsoft.VSCode@.service.d",
+  "systemd/user/app-com.microsoft.VSCode-.scope.d",
+]
+
+[mise]
+source = "standalone:mise"
+config = ["mise", "environment.d/10-mise-shims.conf"]
+
+[uv]
+source = "standalone:uv"
+config = ["uv", "pip"]
+
+[ast-grep]
+source = "mise:ast-grep"
+config = ["home/sgconfig.yml"]
+
+[gcloud]
+source = "mise:gcloud"
+config = ["home/.bashrc.d/gcloud.sh"]
+
+[cromwell]
+source = "manual:jars in ~/.local/share/cromwell, run on mise's java"
+config = ["bin/cromwell", "bin/womtool"]

@@ -1,0 +1,7 @@
+The Neovim configuration (nvim/) and the WezTerm configuration (wezterm/) are
+derived from https://github.com/wilson/env (BSD 3-Clause, Copyright (c) 2026,
+Wilson Bilkovich). His licence text is kept in nvim/LICENSE.wilson-env and
+wezterm/LICENSE.wilson-env, and local changes are marked "local:" in the
+source. install.sh is modelled on his install.sh (stage layout and the
+vim.pack / Tree-sitter bootstrap commands). Only the tools listed in
+tools.toml are carried over; the rest of his repository is deliberately not.

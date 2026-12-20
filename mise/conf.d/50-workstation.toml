@@ -1,0 +1,7 @@
+[tools]
+aichat = "latest"
+aws-cli = "latest"
+gcloud = "latest"
+s5cmd = "latest"
+"github:allisonhere/tidemail" = "latest"
+"github:ashuttl/linecast" = { version = "latest", bin = "linecast" }
