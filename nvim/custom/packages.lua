@@ -34,6 +34,10 @@ local EAGER_PLUGINS = {
   -- Asynchronous code linter
   gh("mfussenegger/nvim-lint"),
 
+  -- local: fuzzy file/grep picker, filterable tree explorer and a lazygit wrapper
+  -- (replaces VS Code's quick-open, search, explorer and source-control views)
+  gh("folke/snacks.nvim"),
+
   -- local: WDL syntax highlighting (no WDL Tree-sitter parser or lspconfig server yet)
   gh("broadinstitute/vim-wdl"),
 }
@@ -229,6 +233,19 @@ local function setup_mini_ai()
   })
 end
 
+-- Configure snacks.nvim: only the picker, explorer and lazygit modules are enabled
+local function setup_snacks()
+  local snacks = _G.require_and_setup("snacks", false)
+  if not snacks then
+    return
+  end
+  snacks.setup({
+    picker = { enabled = true },
+    explorer = { enabled = true, replace_netrw = true },
+    lazygit = { enabled = true },
+  })
+end
+
 -- Configure nvim-lint and :Lint command
 local function setup_lint(languages_config)
   local nvim_lint = _G.require_and_setup("lint", false)
@@ -329,6 +346,7 @@ function M.setup()
   setup_cmp()
   setup_treesitter_manager(languages_config)
   setup_mini_ai()
+  setup_snacks()
   setup_lint(languages_config)
 
   local lazy_group = vim.api.nvim_create_augroup("custom_lazy_plugins", { clear = true })

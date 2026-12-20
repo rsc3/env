@@ -2,6 +2,7 @@
 neovim = "latest"
 lua-language-server = "latest"
 tombi = "latest"
+lazygit = "latest"
 "npm:pyright" = "latest"
 "npm:bash-language-server" = "latest"
 "npm:vscode-langservers-extracted" = "latest"

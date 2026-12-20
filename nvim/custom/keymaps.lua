@@ -17,6 +17,26 @@ function M.setup()
 
   vim.keymap.set('n', '<leader>bd', '<Cmd>w|bd<CR>', { desc = 'Write and delete buffer' })
 
+  -- snacks.nvim: search (<leader>s), explorer, git. These stay off <leader>f, which formats.
+  local function snacks(fn)
+    return function()
+      local ok, s = pcall(require, 'snacks')
+      if ok then fn(s) end
+    end
+  end
+  vim.keymap.set('n', '<leader>sf', snacks(function(s) s.picker.files() end), { desc = 'Find files' })
+  vim.keymap.set('n', '<leader>sg', snacks(function(s) s.picker.grep() end), { desc = 'Grep' })
+  vim.keymap.set('n', '<leader>sw', snacks(function(s) s.picker.grep_word() end), { desc = 'Grep word under cursor' })
+  vim.keymap.set('n', '<leader>sb', snacks(function(s) s.picker.buffers() end), { desc = 'Buffers' })
+  vim.keymap.set('n', '<leader>sr', snacks(function(s) s.picker.recent() end), { desc = 'Recent files' })
+  vim.keymap.set('n', '<leader>sd', snacks(function(s) s.picker.diagnostics() end), { desc = 'Diagnostics' })
+  vim.keymap.set('n', '<leader>ss', snacks(function(s) s.picker.lsp_symbols() end), { desc = 'LSP symbols' })
+  vim.keymap.set('n', '<leader>sh', snacks(function(s) s.picker.help() end), { desc = 'Help pages' })
+  vim.keymap.set('n', '<leader>e', snacks(function(s) s.explorer() end), { desc = 'File explorer' })
+  vim.keymap.set('n', '<leader>gg', snacks(function(s) s.lazygit() end), { desc = 'Lazygit' })
+  vim.keymap.set('n', '<leader>gl', snacks(function(s) s.picker.git_log() end), { desc = 'Git log' })
+  vim.keymap.set('n', '<leader>gb', snacks(function(s) s.picker.git_branches() end), { desc = 'Git branches' })
+
   if utils and utils.is_gui_environment() then
     -- Map Cmd-w to close the current buffer
     vim.keymap.set(
