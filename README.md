@@ -8,7 +8,7 @@ Configuration files for the tools I actually use, linked into place by one idemp
 | --- | --- | --- |
 | `home/.bashrc`, `.bash_profile`, `.bash_logout`, `.bashrc.d/` | Bash | `~/` |
 | `home/sgconfig.yml` | ast-grep | `~/sgconfig.yml` |
-| `git/` | git | `~/.config/git` |
+| `git/` | git (shared settings; identity stays in `~/.gitconfig`) | `~/.config/git` |
 | `nvim/` | Neovim | `~/.config/nvim` |
 | `wezterm/` | WezTerm | `~/.config/wezterm` |
 | `mise/` | mise (the declarative tool list) | `~/.config/mise` |
@@ -27,13 +27,13 @@ mise trust ~/git/env/mise        # once, so mise accepts the repo's config when 
 ~/git/env/install.sh             # link, install mise tools, sync Neovim, reload systemd
 ```
 
-Stages: `links`, `mise`, `neovim`, `systemd` (`--only`, `--skip`). Files are linked one by one, so directories such as `~/.config/mise` stay real and keep their state files (`mise.lock`, `uv-receipt.json`). A link target is replaced only if its content is identical to the repository copy; a differing file is skipped with a warning, and `--force` backs it up to `~/.local/state/env-backup/` first. The script never installs OS packages and never touches secrets.
+Stages: `links`, `mise`, `neovim`, `systemd` (`--only`, `--skip`). `nvim/` is linked as one directory (Neovim rewrites its plugin lockfile itself); everything else is linked file by file, so directories such as `~/.config/mise` stay real and keep their state files (`mise.lock`, `uv-receipt.json`). A link target is replaced only if its content is identical to the repository copy; a differing file is skipped with a warning, and `--force` backs it up to `~/.local/state/env-backup/` first. The script never installs OS packages and never touches secrets.
 
 ## Per-machine files (untracked)
 
 | File | Purpose |
 | --- | --- |
-| `git/local` | `user.name` / `user.email` (copy `git/local.example`) |
+| `~/.gitconfig` | `user.name` / `user.email` |
 | `wezterm/local.lua` | per-machine WezTerm settings, e.g. `TMPDIR` (copy `wezterm/local.lua.example`) |
 | `mise/config.toml`, `mise/config.local.toml` | `mise use --global` installs and overrides |
 

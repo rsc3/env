@@ -1,7 +1,5 @@
-# Identity (user.name, user.email) lives in the untracked file `local` beside this
-# one; see local.example. Everything else here is safe to share.
-[include]
-	path = local
+# Identity (user.name, user.email) is per machine: put it in ~/.gitconfig, which git
+# reads after this file. Keep it out of this repository.
 [credential "https://github.com"]
 	helper =
 	helper = !gh auth git-credential

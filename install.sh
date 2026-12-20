@@ -10,7 +10,9 @@
 # It never installs OS packages and never touches secrets or per-machine files.
 #
 # Link map (every entry is a symlink back into this repository):
-#   nvim wezterm mise uv pip git        -> ${XDG_CONFIG_HOME:-~/.config}/<dir>/<file>, file by file
+#   nvim                                -> ${XDG_CONFIG_HOME:-~/.config}/nvim, as one directory link
+#                                          (Neovim rewrites nvim-pack-lock.json itself)
+#   wezterm mise uv pip git             -> ${XDG_CONFIG_HOME:-~/.config}/<dir>/<file>, file by file
 #                                          (the directories stay real, so state files such as
 #                                          mise.lock or uv-receipt.json are never touched;
 #                                          .gitignore and *.example files are not linked)
@@ -181,7 +183,8 @@ link_entries() {
 
 stage_links() {
   info "Linking configuration"
-  for _d in nvim wezterm mise uv pip git; do
+  [ -d "${ENV_DIR}/nvim" ] && link_one "${ENV_DIR}/nvim" "${CONFIG_DIR}/nvim"
+  for _d in wezterm mise uv pip git; do
     [ -d "${ENV_DIR}/${_d}" ] && link_tree "${ENV_DIR}/${_d}" "${CONFIG_DIR}/${_d}"
   done
   [ -d "${ENV_DIR}/environment.d" ] && link_entries "${ENV_DIR}/environment.d" "${CONFIG_DIR}/environment.d"
