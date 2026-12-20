@@ -1,0 +1,8 @@
+# One uv tool per line: <name>, optionally followed by a TAB and a --with requirement.
+# install.sh (stage "uvtools") installs missing tools; upgrades are not done here.
+# Pin any git dependency to a commit you have read.
+ruff
+miniwdl
+mdv
+debugpy
+jupyterlab	jupyter_ascending @ git+https://github.com/RitschAlex/jupyter_ascending.git@a912aebf15cfa3d6dd897bed2d3ec810d37424a6

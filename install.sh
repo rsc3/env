@@ -4,6 +4,7 @@
 # Stages:
 #   links    symlink config into place (see "Link map" below)
 #   mise     install the tools declared in mise/conf.d/*.toml
+#   uvtools  install the uv tools listed in uv/tools.txt that are missing (never upgrades)
 #   neovim   sync Neovim plugins (vim.pack) and Tree-sitter parsers
 #   systemd  reload the user manager so linked units and drop-ins take effect
 #
@@ -15,7 +16,7 @@
 #   wezterm mise uv pip git             -> ${XDG_CONFIG_HOME:-~/.config}/<dir>/<file>, file by file
 #                                          (the directories stay real, so state files such as
 #                                          mise.lock or uv-receipt.json are never touched;
-#                                          .gitignore and *.example files are not linked)
+#                                          .gitignore, *.example and uv/tools.txt are not linked)
 #   environment.d/*, systemd/user/*     -> ${XDG_CONFIG_HOME:-~/.config}/<dir>/<entry>
 #   home/<entry>                        -> ~/<entry>   (names keep their leading dot)
 #   bin/*                               -> ~/.local/bin/<entry>
@@ -32,7 +33,7 @@ STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}"
 BIN_DIR="${HOME}/.local/bin"
 BACKUP_DIR="${STATE_DIR%/}/env-backup/$(date +%Y%m%d-%H%M%S)"
 
-ALL_STAGES="links mise neovim systemd"
+ALL_STAGES="links mise uvtools neovim systemd"
 ONLY_STAGES=""
 SKIP_STAGES=""
 DRY_RUN=0
@@ -50,7 +51,7 @@ Options:
   -n, --dry-run    Print what would change, change nothing
   -h, --help       Show this help
 
-Stages: links, mise, neovim, systemd
+Stages: links, mise, uvtools, neovim, systemd
 EOF
 }
 
@@ -166,7 +167,7 @@ link_one() {
 link_tree() {
   # link_tree <repo dir> <target dir>: link every file below it, creating real directories.
   _list="$(mktemp)"
-  find "$1" -type f ! -name .gitignore ! -name '*.example' | sort > "${_list}"
+  find "$1" -type f ! -name .gitignore ! -name '*.example' ! -name tools.txt | sort > "${_list}"
   while IFS= read -r _f; do
     link_one "${_f}" "$2/${_f#"$1"/}"
   done < "${_list}"
@@ -207,6 +208,34 @@ stage_mise() {
   fi
   info "Installing mise tools"
   mise install
+}
+
+stage_uvtools() {
+  _list="${ENV_DIR}/uv/tools.txt"
+  [ -f "${_list}" ] || return 0
+  if ! command -v uv >/dev/null 2>&1; then
+    warn "uv not found; skipping the uvtools stage"
+    return 0
+  fi
+  _py="${ENV_UV_PYTHON:-3.13}"
+  _tab="$(printf '\t')"
+  _installed="$(uv tool list 2>/dev/null | awk 'NF && $1 !~ /^-/ {print $1}')"
+  while IFS="${_tab}" read -r _name _with; do
+    case "${_name}" in ""|"#"*) continue ;; esac
+    if printf '%s\n' "${_installed}" | grep -qx "${_name}"; then
+      continue
+    fi
+    if [ "${DRY_RUN}" -eq 1 ]; then
+      dry "would run: uv tool install ${_name} (extra requirement: ${_with:-none})"
+      continue
+    fi
+    info "Installing uv tool ${_name}"
+    if [ -n "${_with}" ]; then
+      uv tool install "${_name}" --python "${_py}" --exclude-newer "24 hours" --with "${_with}"
+    else
+      uv tool install "${_name}" --python "${_py}" --exclude-newer "24 hours"
+    fi
+  done < "${_list}"
 }
 
 stage_neovim() {

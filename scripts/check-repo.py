@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Files that belong to the repo itself, not to a tool's configuration.
 REPO_FILES = {
-    ".gitattributes", ".gitignore", "LICENSE", "NOTICE", "README.md", "Makefile",
-    "install.sh", "tools.toml", "denylist.txt", "scripts/check-repo.py",
+    ".gitattributes", ".gitignore", "LICENSE", "NOTICE", "README.md", "AGENTS.md", "Makefile",
+    "install.sh", "tools.toml", "denylist.txt", "scripts/check-repo.py", "scripts/nvim-smoke.lua",
 }
 # Third-party licence/notice files and lockfiles are exempt from the content scan.
 SCAN_SKIP = ("LICENSE", "nvim-pack-lock.json")

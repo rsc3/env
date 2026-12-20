@@ -1,4 +1,4 @@
-.PHONY: all lint lint-sh lint-lua lint-json lint-toml lint-policy verify-host install
+.PHONY: all lint lint-sh lint-lua lint-json lint-toml lint-policy verify-host test-nvim install
 
 all: lint
 
@@ -29,6 +29,11 @@ lint-policy:
 # On a machine: is each rpm:/standalone: tool in tools.toml actually installed?
 verify-host:
 	@python3 scripts/check-repo.py --verify-host
+
+# Headless Neovim smoke test. The first invocation lets vim.pack finish installing plugins.
+test-nvim:
+	nvim --headless -c qa
+	nvim --headless -S scripts/nvim-smoke.lua
 
 install:
 	./install.sh
