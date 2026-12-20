@@ -35,6 +35,7 @@ Plugins are declared in `nvim/custom/packages.lua` (`vim.pack`), language server
 
 | Need | How |
 | --- | --- |
+| Editor + terminal + agent panes in one tab | `wezterm/layouts.lua`: `Ctrl-Shift-L` then `d` (dev), `a` (stacked agents), `i` (editor + terminal) |
 | Find files, grep, buffers, symbols, git log | [snacks.nvim](https://github.com/folke/snacks.nvim) pickers: `\sf` `\sg` `\sw` `\sb` `\sr` `\sd` `\ss` `\sh` |
 | File tree | snacks explorer: `\e` |
 | Git UI | lazygit through snacks: `\gg` (log `\gl`, branches `\gb`) |
