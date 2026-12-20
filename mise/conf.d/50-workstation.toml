@@ -1,5 +1,6 @@
 [tools]
 aichat = "latest"
+codex = "latest"
 aws-cli = "latest"
 gcloud = "latest"
 s5cmd = "latest"

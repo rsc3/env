@@ -13,9 +13,19 @@ local M = {}
 -- Programs started in agent panes, in stacking order. Override per call for tests.
 M.agents = { 'claude', 'agy', 'codex' }
 
+-- Run programs through a login shell, so PATH matches a terminal (mise shims, ~/.local/bin)
+-- even when WezTerm itself was started before those were on the session PATH.
+local function login_shell()
+  return os.getenv('SHELL') or '/bin/sh'
+end
+
 local function installed(program)
-  local ok = wezterm.run_child_process { '/bin/sh', '-c', 'command -v ' .. program }
+  local ok = wezterm.run_child_process { login_shell(), '-lc', 'command -v ' .. program }
   return ok
+end
+
+local function agent_command(program)
+  return { login_shell(), '-lc', 'exec ' .. program }
 end
 
 local function cwd_of(pane)
@@ -47,7 +57,7 @@ end
 function M.dev(pane, agents)
   local cwd = cwd_of(pane)
   local found = present_agents(agents)
-  local right = pane:split { direction = 'Right', size = 0.4, cwd = cwd, args = found[1] and { found[1] } or nil }
+  local right = pane:split { direction = 'Right', size = 0.4, cwd = cwd, args = found[1] and agent_command(found[1]) or nil }
   right:split { direction = 'Bottom', size = 0.35, cwd = cwd }
   start_editor(pane)
   pane:activate()
@@ -60,10 +70,10 @@ function M.agents_layout(pane, agents)
     wezterm.log_warn('layouts.agents: no agent program found on PATH')
     return
   end
-  local column = pane:split { direction = 'Right', size = 0.55, cwd = cwd, args = { found[1] } }
+  local column = pane:split { direction = 'Right', size = 0.55, cwd = cwd, args = agent_command(found[1]) }
   for i = 2, #found do
     -- The new pane takes (n-i+1)/(n-i+2) of the space left, so all agent panes end up equal.
-    column = column:split { direction = 'Bottom', size = (#found - i + 1) / (#found - i + 2), cwd = cwd, args = { found[i] } }
+    column = column:split { direction = 'Bottom', size = (#found - i + 1) / (#found - i + 2), cwd = cwd, args = agent_command(found[i]) }
   end
   start_editor(pane)
   pane:activate()
