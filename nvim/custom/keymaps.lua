@@ -37,6 +37,34 @@ function M.setup()
   vim.keymap.set('n', '<leader>gl', snacks(function(s) s.picker.git_log() end), { desc = 'Git log' })
   vim.keymap.set('n', '<leader>gb', snacks(function(s) s.picker.git_branches() end), { desc = 'Git branches' })
 
+  -- nvim-dap: debugging under <leader>d (nothing else uses it)
+  local function dap(fn)
+    return function()
+      local ok, d = pcall(require, 'dap')
+      if ok then fn(d) end
+    end
+  end
+  vim.keymap.set('n', '<leader>db', dap(function(d) d.toggle_breakpoint() end), { desc = 'Debug: toggle breakpoint' })
+  vim.keymap.set('n', '<leader>dB', dap(function(d) d.set_breakpoint(vim.fn.input('Condition: ')) end), { desc = 'Debug: conditional breakpoint' })
+  vim.keymap.set('n', '<leader>dc', dap(function(d) d.continue() end), { desc = 'Debug: start / continue' })
+  vim.keymap.set('n', '<leader>dn', dap(function(d) d.step_over() end), { desc = 'Debug: step over' })
+  vim.keymap.set('n', '<leader>di', dap(function(d) d.step_into() end), { desc = 'Debug: step into' })
+  vim.keymap.set('n', '<leader>do', dap(function(d) d.step_out() end), { desc = 'Debug: step out' })
+  vim.keymap.set('n', '<leader>dr', dap(function(d) d.repl.toggle() end), { desc = 'Debug: REPL' })
+  vim.keymap.set('n', '<leader>dq', dap(function(d) d.terminate() end), { desc = 'Debug: terminate' })
+  vim.keymap.set({ 'n', 'v' }, '<leader>dh', function()
+    local ok, widgets = pcall(require, 'dap.ui.widgets')
+    if ok then widgets.hover() end
+  end, { desc = 'Debug: hover value' })
+  vim.keymap.set('n', '<leader>ds', function()
+    local ok, widgets = pcall(require, 'dap.ui.widgets')
+    if ok then widgets.centered_float(widgets.scopes) end
+  end, { desc = 'Debug: scopes' })
+  vim.keymap.set('n', '<leader>dt', function()
+    local ok, dp = pcall(require, 'dap-python')
+    if ok then dp.test_method() end
+  end, { desc = 'Debug: test method under cursor' })
+
   if utils and utils.is_gui_environment() then
     -- Map Cmd-w to close the current buffer
     vim.keymap.set(

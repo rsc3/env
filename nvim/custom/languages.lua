@@ -24,6 +24,7 @@ M.language_servers = {
 M.linters = {
   "ruff",         -- Python linter: `uv tool install ruff`
   "shellcheck",   -- Shell script linter: Fedora RPM
+  "womtool",      -- WDL validator: the womtool wrapper in bin/ (lints on save only; JVM start-up)
 }
 
 -- Mapping of linters to file types
@@ -31,6 +32,7 @@ M.linters_by_ft = {
   python = {"ruff"},
   sh = {"shellcheck"},
   bash = {"shellcheck"},
+  wdl = {"womtool"},
 }
 
 -- Additional Tree-sitter parsers to install via tree-sitter-manager.nvim

@@ -16,6 +16,10 @@
       "rev": "c106c9472154d6b2c74b74565616b877ae8ed31d",
       "src": "https://github.com/projekt0n/github-nvim-theme"
     },
+    "jupyter_ascending.nvim": {
+      "rev": "c4aa662db1320def9c8821e1d03b1c192e00ec68",
+      "src": "https://github.com/RitschAlex/jupyter_ascending.nvim"
+    },
     "mini.ai": {
       "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
       "src": "https://github.com/nvim-mini/mini.ai"
@@ -27,6 +31,14 @@
     "nvim-cmp": {
       "rev": "fe29aba4117227a6df637bc41e4b4fb4e98864a0",
       "src": "https://github.com/hrsh7th/nvim-cmp"
+    },
+    "nvim-dap": {
+      "rev": "844fb68fb8716fb85e68e133668f4f195ac7aa5f",
+      "src": "https://github.com/mfussenegger/nvim-dap"
+    },
+    "nvim-dap-python": {
+      "rev": "1808458eba2b18f178f990e01376941a42c7f93b",
+      "src": "https://github.com/mfussenegger/nvim-dap-python"
     },
     "nvim-lint": {
       "rev": "232133d6aac0863e839abd81260c37da4c03f051",

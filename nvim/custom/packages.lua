@@ -38,6 +38,11 @@ local EAGER_PLUGINS = {
   -- (replaces VS Code's quick-open, search, explorer and source-control views)
   gh("folke/snacks.nvim"),
 
+  -- local: Python debugging (replaces VS Code's debugpy integration). The adapter runs from
+  -- the `debugpy` uv tool, so nothing is added to the project or sci environments.
+  gh("mfussenegger/nvim-dap"),
+  gh("mfussenegger/nvim-dap-python"),
+
   -- local: WDL syntax highlighting (no WDL Tree-sitter parser or lspconfig server yet)
   gh("broadinstitute/vim-wdl"),
 }
@@ -49,6 +54,10 @@ local LAZY_PLUGINS = {
 
   -- Markdown rendering (loaded on demand via FileType markdown)
   gh("MeanderingProgrammer/render-markdown.nvim"),
+
+  -- local: edit Jupyter notebooks as plain *.sync.py files (loaded on demand via *.sync.py).
+  -- Needs the jupyterlab uv tool; see README.md (Notebooks).
+  gh("RitschAlex/jupyter_ascending.nvim"),
 }
 
 local NO_ITALIC_STYLES = {
@@ -246,6 +255,30 @@ local function setup_snacks()
   })
 end
 
+-- Point nvim-dap-python at the debugpy uv tool's interpreter (the debuggee still runs in the
+-- project's own venv: dap-python finds ./.venv, $VIRTUAL_ENV, or falls back to python3)
+local function setup_dap()
+  vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("custom_dap_python", { clear = true }),
+    pattern = "python",
+    once = true,
+    callback = function()
+      local dap_python = _G.require_and_setup("dap-python", false)
+      if not dap_python then
+        return
+      end
+      local data_home = vim.env.XDG_DATA_HOME or vim.fs.joinpath(vim.env.HOME, ".local", "share")
+      local python = vim.fs.joinpath(data_home, "uv", "tools", "debugpy", "bin", "python")
+      if vim.uv.fs_stat(python) then
+        dap_python.setup(python)
+      else
+        vim.notify("debugpy uv tool not found: run `uv tool install debugpy`", vim.log.levels.WARN)
+      end
+    end,
+    desc = "Configure nvim-dap-python with the debugpy uv tool on first Python buffer",
+  })
+end
+
 -- Configure nvim-lint and :Lint command
 local function setup_lint(languages_config)
   local nvim_lint = _G.require_and_setup("lint", false)
@@ -255,10 +288,47 @@ local function setup_lint(languages_config)
 
   nvim_lint.linters_by_ft = languages_config.linters_by_ft or {}
 
+  -- local: `womtool validate` for WDL. Syntax errors report "(line N, col M)"; type and
+  -- import errors carry no position, so they are shown on the first line.
+  nvim_lint.linters.womtool = function()
+    return {
+      name = "womtool",
+      cmd = "womtool",
+      stdin = false,
+      append_fname = true,
+      args = { "validate" },
+      stream = "both",
+      ignore_exitcode = true,
+      -- womtool resolves imports relative to the working directory
+      cwd = vim.fn.expand("%:p:h"),
+      parser = function(output)
+        local text = vim.trim(output or "")
+        if text == "" or text:match("^Success!") then
+          return {}
+        end
+        local lnum, col = text:match("%(line (%d+), col (%d+)%)")
+        local message = text:match("^ERROR: ([^\n]+)") or text:match("^[^\n]+") or text
+        return {
+          {
+            lnum = (tonumber(lnum) or 1) - 1,
+            col = (tonumber(col) or 1) - 1,
+            severity = vim.diagnostic.severity.ERROR,
+            source = "womtool",
+            message = message,
+          },
+        }
+      end,
+    }
+  end
+
   ---@diagnostic disable-next-line: param-type-mismatch
   vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter" }, {
     group = vim.api.nvim_create_augroup("custom_nvim_lint", { clear = true }),
-    callback = function()
+    callback = function(ev)
+      -- womtool starts a JVM: lint WDL on save only, not on every buffer switch
+      if ev.event == "BufEnter" and vim.bo[ev.buf].filetype == "wdl" then
+        return
+      end
       require("lint").try_lint()
     end,
     desc = "Run configured nvim-lint linters on buffer enter/save",
@@ -328,6 +398,35 @@ local function setup_lazy_render_markdown(group)
   })
 end
 
+-- Lazy-load jupyter_ascending.nvim on the first *.sync.py buffer. Its Python side lives in
+-- the `jupyterlab` uv tool, so point the plugin at that environment's interpreter.
+local function setup_lazy_jupyter_ascending(group)
+  vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
+    group = group,
+    pattern = "*.sync.py",
+    once = true,
+    callback = function(args)
+      if not pcall(vim.cmd.packadd, { "jupyter_ascending.nvim", bang = true }) then
+        return
+      end
+      local data_home = vim.env.XDG_DATA_HOME or vim.fs.joinpath(vim.env.HOME, ".local", "share")
+      local python = vim.fs.joinpath(data_home, "uv", "tools", "jupyterlab", "bin", "python")
+      local ja = _G.require_and_setup("jupyter_ascending", false)
+      if not ja then
+        return
+      end
+      ja.setup({
+        python_executable = vim.uv.fs_stat(python) and python or "python",
+        keymap_prefix = "<leader>j",
+      })
+      vim.api.nvim_buf_call(args.buf, function()
+        vim.cmd.packadd("jupyter_ascending.nvim")
+      end)
+    end,
+    desc = "Lazy-load jupyter_ascending.nvim on first *.sync.py buffer",
+  })
+end
+
 -- Initialize vim.pack and configure plugins
 function M.setup()
   local languages_config = _G.require_and_setup("custom.languages", false) or {}
@@ -347,11 +446,13 @@ function M.setup()
   setup_treesitter_manager(languages_config)
   setup_mini_ai()
   setup_snacks()
+  setup_dap()
   setup_lint(languages_config)
 
   local lazy_group = vim.api.nvim_create_augroup("custom_lazy_plugins", { clear = true })
   setup_lazy_colorschemes(lazy_group)
   setup_lazy_render_markdown(lazy_group)
+  setup_lazy_jupyter_ascending(lazy_group)
 end
 
 return M

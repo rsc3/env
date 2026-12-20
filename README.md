@@ -29,6 +29,33 @@ mise trust ~/git/env/mise        # once, so mise accepts the repo's config when 
 
 Stages: `links`, `mise`, `neovim`, `systemd` (`--only`, `--skip`). `nvim/` is linked as one directory (Neovim rewrites its plugin lockfile itself); everything else is linked file by file, so directories such as `~/.config/mise` stay real and keep their state files (`mise.lock`, `uv-receipt.json`). A link target is replaced only if its content is identical to the repository copy; a differing file is skipped with a warning, and `--force` backs it up to `~/.local/state/env-backup/` first. The script never installs OS packages and never touches secrets.
 
+## Neovim as an IDE
+
+Plugins are declared in `nvim/custom/packages.lua` (`vim.pack`), language servers and linters in `nvim/custom/languages.lua`, tools in `mise/conf.d/10-neovim.toml`.
+
+| Need | How |
+| --- | --- |
+| Find files, grep, buffers, symbols, git log | [snacks.nvim](https://github.com/folke/snacks.nvim) pickers: `\sf` `\sg` `\sw` `\sb` `\sr` `\sd` `\ss` `\sh` |
+| File tree | snacks explorer: `\e` |
+| Git UI | lazygit through snacks: `\gg` (log `\gl`, branches `\gb`) |
+| WDL | syntax from vim-wdl; `womtool validate` runs on save through nvim-lint |
+| Python debugging | nvim-dap + nvim-dap-python under `\d` (`\db` breakpoint, `\dc` continue, `\dn` `\di` `\do` step, `\ds` scopes, `\dt` test method) |
+| Notebooks | [jupyter_ascending.nvim](https://github.com/ritschalex/jupyter_ascending.nvim): edit `name.sync.py`, a paired `name.sync.ipynb` stays in sync in the browser; `\jx` runs the cell, `\jX` all cells, `\jr` restarts the kernel |
+
+The Python side lives in `uv tool` environments, so nothing is added to a project or notebook environment:
+
+```sh
+# Notebook server plus the jupyter_ascending fork (pin the commit you reviewed)
+uv tool install jupyterlab --python 3.13 \
+  --with "jupyter_ascending @ git+https://github.com/RitschAlex/jupyter_ascending.git@<commit>"
+# Register an existing environment as a kernel
+<env>/bin/python -m ipykernel install --user --name <name>
+# Debug adapter
+uv tool install debugpy --python 3.13
+```
+
+Notebook workflow: `python -m jupyter_ascending.scripts.make_pair --base example` (run with the jupyterlab tool's Python), start the server from Neovim (`:JupyterStartServer`) or with `jupyter notebook`, open `example.sync.ipynb` in the browser, and edit `example.sync.py`. The `jupyter_ascending` PyPI release is unmaintained and only supports Jupyter 6; use the GitHub fork.
+
 ## Per-machine files (untracked)
 
 | File | Purpose |
