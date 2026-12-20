@@ -80,6 +80,36 @@ local rename_tab = {
   end),
 }
 
+-- local: layout launcher (see layouts.lua). Ctrl-Shift-L then one key builds an editor +
+-- terminal + agent arrangement in the current tab; it replaces the debug overlay binding,
+-- which is still reachable from the command palette (Ctrl-Shift-P).
+local layouts = require 'layouts'
+local function layout_action(build)
+  return wezterm.action_callback(function(_window, pane)
+    build(pane)
+  end)
+end
+
+local open_layout_menu = wezterm.action.ActivateKeyTable {
+  name = 'layout',
+  one_shot = true,
+  timeout_milliseconds = 3000,
+}
+
+config.key_tables = {
+  layout = {
+    { key = 'd', action = layout_action(layouts.dev) },
+    { key = 'a', action = layout_action(layouts.agents_layout) },
+    { key = 'i', action = layout_action(layouts.ide) },
+    { key = 'p', action = wezterm.action.PaneSelect { mode = 'Activate' } },
+    { key = 's', action = wezterm.action.PaneSelect { mode = 'SwapWithActive' } },
+    { key = 'z', action = wezterm.action.TogglePaneZoomState },
+    { key = 'r', action = wezterm.action.RotatePanes 'Clockwise' },
+    { key = 'x', action = wezterm.action.CloseCurrentPane { confirm = true } },
+    { key = 'Escape', action = 'PopKeyTable' },
+  },
+}
+
 local move_tab_left = wezterm.action.MoveTabRelative(-1)
 local move_tab_right = wezterm.action.MoveTabRelative(1)
 
@@ -92,6 +122,8 @@ config.keys = {
   merge({ mods = 'CTRL|SHIFT' }, close_tab),
   merge({ mods = 'SUPER' }, rename_tab),
   merge({ mods = 'CTRL|SHIFT' }, rename_tab),
+  { key = 'l', mods = 'CTRL|SHIFT', action = open_layout_menu },
+  { key = 'L', mods = 'CTRL|SHIFT', action = open_layout_menu },
   -- Move active tab left/right: Cmd-[ / Cmd-] on macOS, Ctrl-Shift-{ / Ctrl-Shift-} elsewhere.
   -- Punctuation is not shift-normalized by WezTerm, so mirror its default key permutation
   -- across shifted/unshifted representations for X11/Wayland/macOS/Windows consistency.
